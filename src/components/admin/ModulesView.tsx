@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DragDropProvider, DragEndEvent } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
 import { Module } from "@/utils/types";
@@ -15,6 +15,12 @@ export const ModulesView = ({
   modules: Module[];
 }) => {
   const [modules, setModules] = useState(initialModules);
+  const [prevInitialModules, setPrevInitialModules] = useState(initialModules);
+
+  if (initialModules !== prevInitialModules) {
+    setPrevInitialModules(initialModules);
+    setModules(initialModules);
+  }
 
   const isModulesChanged = modules.some(
     (module, index) => module.id !== initialModules[index]?.id,
@@ -39,10 +45,6 @@ export const ModulesView = ({
       toast.error(result.error);
     }
   }
-
-  useEffect(() => {
-    setModules(initialModules);
-  }, [initialModules]);
 
   return (
     <div className="relative pt-10">

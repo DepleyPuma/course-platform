@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DragDropProvider, DragEndEvent } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
 import { Lesson } from "@/utils/types";
@@ -17,6 +17,12 @@ export const LessonsView = ({
   moduleId: string;
 }) => {
   const [lessons, setLessons] = useState(initialLessons);
+  const [prevInitialLessons, setPrevInitialLessons] = useState(initialLessons);
+
+  if (initialLessons !== prevInitialLessons) {
+    setPrevInitialLessons(initialLessons);
+    setLessons(initialLessons);
+  }
 
   const isLessonsChanged = lessons.some(
     (lesson, index) => lesson.id !== initialLessons[index]?.id,
@@ -41,10 +47,6 @@ export const LessonsView = ({
       toast.error(result.error);
     }
   }
-
-  useEffect(() => {
-    setLessons(initialLessons);
-  }, [initialLessons]);
 
   return (
     <div className="relative pt-10">
