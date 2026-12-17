@@ -12,10 +12,11 @@ export function AddModuleButton() {
 
     if (!result.success) {
       toast.error(result.error);
-      return;
+      return false;
     }
 
     toast.success("Moduł dodany pomyślnie");
+    return true;
   }
 
   return (

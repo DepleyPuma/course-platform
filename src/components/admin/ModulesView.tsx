@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { DragDropProvider, DragEndEvent } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
 import { Module } from "@/utils/types";
@@ -15,6 +15,7 @@ export const ModulesView = ({
   modules: Module[];
 }) => {
   const [modules, setModules] = useState(initialModules);
+  const [isPending, startTransition] = useTransition();
   const [prevInitialModules, setPrevInitialModules] = useState(initialModules);
 
   if (initialModules !== prevInitialModules) {
@@ -32,18 +33,25 @@ export const ModulesView = ({
     setModules((items) => move(items, event));
   }
 
-  async function handleSaveChanges() {
+  function handleSaveChanges() {
     const reorderedModules = modules.map((module, index) => ({
       ...module,
       order_index: index,
     }));
-    const result = await updateModulesOrder(reorderedModules);
-    if (result.success) {
-      setModules(reorderedModules);
-      toast.success("Kolejność modułów zaktualizowana");
-    } else {
-      toast.error(result.error);
-    }
+
+    startTransition(async () => {
+      try {
+        const result = await updateModulesOrder(reorderedModules);
+        if (result.success) {
+          setModules(reorderedModules);
+          toast.success("Kolejność modułów zaktualizowana");
+        } else {
+          toast.error(result.error);
+        }
+      } catch {
+        toast.error("Coś poszło nie tak. Spróbuj ponownie.");
+      }
+    });
   }
 
   return (
@@ -59,6 +67,7 @@ export const ModulesView = ({
         <div className="fixed right-6 bottom-6">
           <Button
             onClick={handleSaveChanges}
+            disabled={isPending}
             className="bg-brand hover:bg-brand-hover cursor-pointer text-black"
           >
             Zapisz zmiany
