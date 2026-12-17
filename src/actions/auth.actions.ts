@@ -108,8 +108,6 @@ export async function completeProfile(
 ): Promise<FormState> {
   try {
     const user = await getAuthUser();
-    console.log("user", user);
-
     const supabase = await createServerSupabase();
 
     const firstname = String(formData.get("firstname") ?? "").trim();

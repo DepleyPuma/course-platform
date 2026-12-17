@@ -10,18 +10,12 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const next = searchParams.get("redirect_to") ?? origin;
 
-  console.log("tokenHash", tokenHash);
-  console.log("type", type);
-  console.log("next", next);
-
   if (tokenHash && type && next) {
     const supabase = await createServerSupabase();
     const { error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
       type: type,
     });
-
-    console.log("error", error);
 
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`);

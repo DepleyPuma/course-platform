@@ -6,8 +6,6 @@ export const ProgressSection = ({
 }: {
   userProgress: { completedLessons: number; totalLessons: number } | null;
 }) => {
-  console.log(userProgress);
-
   if (!userProgress) return <div>Błąd podczas pobierania danych</div>;
 
   return (
