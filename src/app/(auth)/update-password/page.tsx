@@ -67,7 +67,6 @@ function UpdatePasswordPage() {
           Platforma Szkoleniowa
         </h2>
         <hr className="mx-10 my-4 w-full" />
-        {/* error message */}
         {error && (
           <div className="mb-4 w-full rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             {error}

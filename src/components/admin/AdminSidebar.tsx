@@ -49,7 +49,7 @@ export async function AdminSidebar() {
       })}
       <hr className="my-6" />
       <Link
-        href={href!}
+        href={href ?? "/home"}
         className="flex items-center gap-3 rounded-lg px-4 py-3 text-gray-700 transition-colors hover:bg-gray-100"
       >
         <ChevronLeft className="h-5 w-5" />

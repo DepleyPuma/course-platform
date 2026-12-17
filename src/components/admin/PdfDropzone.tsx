@@ -198,7 +198,9 @@ export function PdfDropzone({
 
       {hasPdf && (
         <PdfViewer
-          lesson={{ pdf_url: previewUrl, title: file?.name ?? "Podgląd" }}
+          src={previewUrl}
+          title={file?.name ?? "Podgląd"}
+          reloadable={!objectUrl}
         />
       )}
     </div>

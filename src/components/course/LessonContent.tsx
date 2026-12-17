@@ -6,9 +6,10 @@ import Page404 from "@/app/not-found";
 
 type LessonContentProps = {
   lesson: Lesson;
+  moduleId: string;
 };
 
-export const LessonContent = ({ lesson }: LessonContentProps) => {
+export const LessonContent = ({ lesson, moduleId }: LessonContentProps) => {
   let content: React.ReactNode;
 
   switch (lesson.type) {
@@ -16,7 +17,13 @@ export const LessonContent = ({ lesson }: LessonContentProps) => {
       content = <VideoPlayer lesson={lesson} />;
       break;
     case "pdf":
-      content = <PdfViewer lesson={lesson} />;
+      content = (
+        <PdfViewer
+          src={`/course/${moduleId}/${lesson.id}/pdf`}
+          title={lesson.title}
+          reloadable
+        />
+      );
       break;
     case "text":
       content = <TextLesson lesson={lesson} />;
