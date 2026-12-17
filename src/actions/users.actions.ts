@@ -2,6 +2,7 @@
 
 import { getAuthUser } from "@/actions/auth.actions";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { getPasswordErrorMessage } from "@/utils/auth-errors";
 import { ActionResult, FormState, User } from "@/utils/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { cache } from "react";
@@ -143,6 +144,13 @@ export const changePassword = async (
       };
     }
 
+    if (newPassword.length < 8) {
+      return {
+        success: false,
+        error: "Hasło musi składać się z minimum 8 znaków",
+      };
+    }
+
     if (
       !confirmNewPassword ||
       confirmNewPassword.length === 0 ||
@@ -154,22 +162,15 @@ export const changePassword = async (
       };
     }
 
-    const { data, error } = await supabase.rpc("change_user_password", {
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
       current_password: currentPassword,
-      new_password: newPassword,
     });
 
     if (error) {
       return {
         success: false,
-        error: error.message,
-      };
-    }
-
-    if (!data.success) {
-      return {
-        success: false,
-        error: data.error,
+        error: getPasswordErrorMessage(error),
       };
     }
 

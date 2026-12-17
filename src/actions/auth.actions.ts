@@ -1,6 +1,7 @@
 "use server";
 
 import { createServerSupabase } from "@/lib/supabase/server";
+import { getPasswordErrorMessage } from "@/utils/auth-errors";
 import { ActionResult, FormState } from "@/utils/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
@@ -163,7 +164,7 @@ export async function completeProfile(
     if (passwordError) {
       return {
         success: false,
-        error: passwordError.message,
+        error: getPasswordErrorMessage(passwordError),
       };
     }
 
