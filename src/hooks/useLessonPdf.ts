@@ -19,7 +19,11 @@ export function useLessonPdf(
   lesson?: Lesson,
 ): LessonPdfState {
   const [file, setFile] = useState<File | null>(null);
-  const [existingUrl, setExistingUrl] = useState(lesson?.pdf_url ?? "");
+  const [existingUrl, setExistingUrl] = useState(
+    lesson?.pdf_path
+      ? `/admin/modules/${moduleId}/lessons/${lesson.id}/pdf`
+      : "",
+  );
   const [isUploading, setIsUploading] = useState(false);
 
   function remove() {
@@ -33,10 +37,7 @@ export function useLessonPdf(
       return false;
     }
 
-    if (!file) {
-      formData.set("pdf_url", existingUrl);
-      return true;
-    }
+    if (!file) return true;
 
     setIsUploading(true);
     const uploaded = await uploadLessonPdf(file, moduleId);
@@ -47,8 +48,7 @@ export function useLessonPdf(
       return false;
     }
 
-    formData.set("pdf_url", uploaded.data.publicUrl);
-    formData.set("pdf_path", uploaded.data.path);
+    formData.set("pdf_upload_id", uploaded.data.uploadId);
 
     return true;
   }

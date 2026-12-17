@@ -15,6 +15,8 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+Lesson PDFs need the server-only `SUPABASE_SECRET_KEY` variable. See [docs/private-lesson-pdfs.md](docs/private-lesson-pdfs.md) for access rules and rollout steps.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -28,7 +28,6 @@ function RestartPasswordPage() {
           Platforma Szkoleniowa
         </h2>
         <hr className="mx-10 my-4 w-full" />
-        {/* error message */}
         {state?.error && (
           <div className="mb-4 w-full rounded-md border border-red-200 bg-red-50 p-3">
             <p className="text-sm text-red-700">{state.error}</p>
@@ -50,7 +49,6 @@ function RestartPasswordPage() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </Label>
-          {/* error message */}
           {state?.success && (
             <div className="mb-4 w-full rounded-md border border-green-200 bg-green-50 p-3">
               <p className="text-sm text-black">

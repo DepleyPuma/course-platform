@@ -41,7 +41,7 @@ export interface Lesson extends LessonPreview {
   type: "video" | "pdf" | "text";
   description?: string;
   video_url?: string;
-  pdf_url?: string;
+  pdf_path?: string;
   text_content?: string;
   status: "published" | "draft";
 }

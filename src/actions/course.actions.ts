@@ -32,6 +32,7 @@ export const getAllModules = async (): Promise<ActionResult<Module[]>> => {
       `,
       )
       .eq("status", "published")
+      .eq("lessons.status", "published")
       .order("order_index")
       .order("order_index", { referencedTable: "lessons" });
 
@@ -46,7 +47,8 @@ export const getAllModules = async (): Promise<ActionResult<Module[]>> => {
 };
 
 export const getLessonById = async (
-  id: string,
+  moduleId: string,
+  lessonId: string,
 ): Promise<ActionResult<Lesson>> => {
   try {
     const user = await getAuthUser();
@@ -58,15 +60,31 @@ export const getLessonById = async (
 
     const { error, data } = await supabase
       .from("lessons")
-      .select("*")
-      .eq("id", id)
+      .select(
+        `
+        id,
+        title,
+        type,
+        status,
+        order_index,
+        description,
+        video_url,
+        video_duration,
+        text_content,
+        modules!inner (status)
+      `,
+      )
+      .eq("id", lessonId)
+      .eq("module_id", moduleId)
+      .eq("status", "published")
+      .eq("modules.status", "published")
       .single();
 
     if (error) {
       return { success: false, error: "Nie udało się pobrać lekcji" };
     }
 
-    return { success: true, data: data as Lesson };
+    return { success: true, data: data as unknown as Lesson };
   } catch (error) {
     return { success: false, error: String(error) };
   }
@@ -157,13 +175,31 @@ export const getUserProgress = async (
     const [completed, total] = await Promise.all([
       supabase
         .from("user_progress")
-        .select("id", { count: "exact" })
+        .select(
+          `
+          id,
+          lessons!inner (
+            status,
+            modules!inner (status)
+          )
+        `,
+          { count: "exact", head: true },
+        )
         .eq("user_id", userId)
-        .eq("completed", true),
+        .eq("completed", true)
+        .eq("lessons.status", "published")
+        .eq("lessons.modules.status", "published"),
       supabase
         .from("lessons")
-        .select("id", { count: "exact" })
-        .eq("status", "published"),
+        .select(
+          `
+          id,
+          modules!inner (status)
+        `,
+          { count: "exact", head: true },
+        )
+        .eq("status", "published")
+        .eq("modules.status", "published"),
     ]);
 
     if (completed.error || total.error) {
@@ -207,8 +243,9 @@ export const goBackToFirstLesson = async (): Promise<
       };
     }
 
-    const href = allModules.data[0]?.lessons?.[0]
-      ? `/course/${allModules.data[0].id}/${allModules.data[0].lessons[0].id}`
+    const firstModule = allModules.data.find((m) => m.lessons?.length);
+    const href = firstModule
+      ? `/course/${firstModule.id}/${firstModule.lessons![0].id}`
       : null;
 
     return {

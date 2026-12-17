@@ -26,14 +26,18 @@ async function HomePage() {
         Praktyczne umiejętności, które wniosą twoje umiejętności poziom wyżej
       </p>
 
-      <Link href={href!}>
-        <Button
-          size="lg"
-          className="cursor-pointer bg-brand px-8 py-6 text-lg font-semibold text-black hover:bg-brand-hover"
-        >
-          Zacznij teraz
-        </Button>
-      </Link>
+      {href ? (
+        <Link href={href}>
+          <Button
+            size="lg"
+            className="bg-brand hover:bg-brand-hover cursor-pointer px-8 py-6 text-lg font-semibold text-black"
+          >
+            Zacznij teraz
+          </Button>
+        </Link>
+      ) : (
+        <p className="text-gray-600">Brak opublikowanych lekcji</p>
+      )}
     </div>
   );
 }
