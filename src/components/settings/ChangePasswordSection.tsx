@@ -74,7 +74,7 @@ export const ChangePasswordSection = () => {
           className="cursor-pointer self-end bg-brand text-black hover:bg-brand-hover"
           disabled={isPasswordChange}
         >
-          Resetuj hasło
+          Zmień hasło
         </Button>
       </form>
     </section>

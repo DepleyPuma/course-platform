@@ -3,6 +3,7 @@
 import InputPassword from "@/components/auth/update-password/InputPassword";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
+import { getPasswordErrorMessage } from "@/utils/auth-errors";
 import { createBrowserClient } from "@supabase/ssr";
 import Link from "next/link";
 import { useState } from "react";
@@ -49,7 +50,7 @@ function UpdatePasswordPage() {
     setIsPending(false);
 
     if (error) {
-      setError(error.message);
+      setError(getPasswordErrorMessage(error));
       return;
     }
 
