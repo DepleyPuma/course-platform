@@ -1,22 +1,21 @@
 import { createClient } from "@/lib/supabase/client";
-import { LESSONS_MATERIALS_BUCKET, sanitizeFileName } from "@/utils/storage";
+import { buildLessonPdfPath, LESSONS_MATERIALS_BUCKET } from "@/utils/storage";
 import { ActionResult } from "@/utils/types";
-
-type UploadedPdf = {
-  publicUrl: string;
-  path: string;
-};
 
 export async function uploadLessonPdf(
   file: File,
   moduleId: string,
-): Promise<ActionResult<UploadedPdf>> {
+): Promise<ActionResult<{ uploadId: string }>> {
   const supabase = createClient();
-  const path = `${moduleId}/${crypto.randomUUID()}-${sanitizeFileName(file.name)}`;
+  const uploadId = crypto.randomUUID();
 
   const { error } = await supabase.storage
     .from(LESSONS_MATERIALS_BUCKET)
-    .upload(path, file, { upsert: false, contentType: "application/pdf" });
+    .upload(buildLessonPdfPath(moduleId, uploadId), file, {
+      upsert: false,
+      cacheControl: "0",
+      contentType: "application/pdf",
+    });
 
   if (error) {
     return {
@@ -25,9 +24,5 @@ export async function uploadLessonPdf(
     };
   }
 
-  const { data } = supabase.storage
-    .from(LESSONS_MATERIALS_BUCKET)
-    .getPublicUrl(path);
-
-  return { success: true, data: { publicUrl: data.publicUrl, path } };
+  return { success: true, data: { uploadId } };
 }

@@ -1,4 +1,3 @@
-// components/course/CompleteLessonButton.tsx
 "use client";
 
 import { completeLesson } from "@/actions";

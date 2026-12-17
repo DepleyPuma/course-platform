@@ -1,22 +1,17 @@
 export const LESSONS_MATERIALS_BUCKET = "lessons_materials";
 export const MAX_PDF_SIZE_BYTES = 50 * 1024 * 1024;
 
-export function sanitizeFileName(fileName: string): string {
-  return (
-    fileName
-      .normalize("NFKD")
-      .replace(/[̀-ͯ]/g, "")
-      .replace(/[^a-zA-Z0-9._-]/g, "-")
-  );
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
 }
 
-export function getStoragePathFromPublicUrl(url: string): string | null {
-  const marker = `/${LESSONS_MATERIALS_BUCKET}/`;
-  const markerIndex = url.indexOf(marker);
+export function buildLessonPdfPath(moduleId: string, uploadId: string): string {
+  if (!isUuid(moduleId) || !isUuid(uploadId)) {
+    throw new Error("Nieprawidłowy identyfikator pliku PDF");
+  }
 
-  if (markerIndex === -1) return null;
-
-  const path = url.slice(markerIndex + marker.length).split("?")[0];
-
-  return path ? decodeURIComponent(path) : null;
+  return `${moduleId}/${uploadId}.pdf`;
 }

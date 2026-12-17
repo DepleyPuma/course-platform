@@ -12,7 +12,7 @@ async function LessonPage({
   const { moduleId, lessonId } = await params;
 
   const [lessonResult, modulesResult] = await Promise.all([
-    getLessonById(lessonId),
+    getLessonById(moduleId, lessonId),
     getAllModules(),
   ]);
 
@@ -30,46 +30,12 @@ async function LessonPage({
 
   const currentModule = modulesResult.data.find((m) => m.id === moduleId);
 
-  const currentModuleIndex = currentModule?.order_index;
-  const prevModule = modulesResult.data.find(
-    (m) => m.order_index === currentModuleIndex! - 1,
+  const lessonHrefs = modulesResult.data.flatMap((m) =>
+    (m.lessons ?? []).map((l) => `/course/${m.id}/${l.id}`),
   );
-  const nextModule = modulesResult.data.find(
-    (m) => m.order_index === currentModuleIndex! + 1,
-  );
-
-  const lessons = currentModule?.lessons ?? [];
-  const currentLessonIndex = lessons.findIndex((l) => l.id === lessonId);
-  const prevLesson =
-    currentLessonIndex > 0 ? lessons[currentLessonIndex - 1] : null;
-  const nextLesson =
-    currentLessonIndex < lessons.length - 1
-      ? lessons[currentLessonIndex + 1]
-      : null;
-
-  const handleNextLesson = () => {
-    if (nextLesson) {
-      return `/course/${moduleId}/${nextLesson.id}`;
-    } else {
-      if (!nextModule || !nextModule.lessons?.[0]) return undefined;
-      return `/course/${nextModule.id}/${nextModule.lessons[0].id}`;
-    }
-  };
-
-  const handlePrevLesson = () => {
-    if (prevLesson) {
-      return `/course/${moduleId}/${prevLesson.id}`;
-    } else if (prevModule) {
-      const prevModuleLastLesson =
-        prevModule?.lessons![prevModule.lessons!.length - 1];
-      return `/course/${prevModule?.id}/${prevModuleLastLesson?.id}`;
-    } else {
-      return undefined;
-    }
-  };
-
-  const prevHref = handlePrevLesson();
-  const nextHref = handleNextLesson();
+  const currentIndex = lessonHrefs.indexOf(`/course/${moduleId}/${lessonId}`);
+  const prevHref = lessonHrefs[currentIndex - 1];
+  const nextHref = lessonHrefs[currentIndex + 1];
 
   return (
     <>
@@ -78,7 +44,7 @@ async function LessonPage({
         <h1 className="text-2xl font-bold">{lesson.title}</h1>
       </header>
 
-      <LessonContent lesson={lesson} />
+      <LessonContent lesson={lesson} moduleId={moduleId} />
 
       <div className="flex-1 px-2 py-8">
         <h2 className="mb-4 text-xl font-semibold">Opis lekcji</h2>

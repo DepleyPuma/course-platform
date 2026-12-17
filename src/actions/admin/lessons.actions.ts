@@ -1,10 +1,7 @@
 "use server";
 
 import { createServerSupabase } from "@/lib/supabase/server";
-import {
-  getStoragePathFromPublicUrl,
-  LESSONS_MATERIALS_BUCKET,
-} from "@/utils/storage";
+import { buildLessonPdfPath, LESSONS_MATERIALS_BUCKET } from "@/utils/storage";
 import { ActionResult, FormState, Lesson } from "@/utils/types";
 import { requireAdmin } from "../users.actions";
 import { revalidatePath } from "next/cache";
@@ -68,16 +65,34 @@ export async function getLessonByIdAdmin(
 
 type SupabaseClient = Awaited<ReturnType<typeof createServerSupabase>>;
 
-async function removeStoredPdf(supabase: SupabaseClient, path: string | null) {
+async function removeUnusedPdf(supabase: SupabaseClient, path: string | null) {
   if (!path) return;
 
-  const { error } = await supabase.storage
+  const { count, error: countError } = await supabase
+    .from("lessons")
+    .select("id", { count: "exact", head: true })
+    .eq("pdf_path", path);
+
+  if (countError || count !== 0) {
+    if (countError) console.error("Plik PDF nie został usunięty:", path);
+    return;
+  }
+
+  const { data, error } = await supabase.storage
     .from(LESSONS_MATERIALS_BUCKET)
     .remove([path]);
 
-  if (error) {
-    console.error(`Nie udało się usunąć pliku ${path}:`, error.message);
+  if (error || data.length === 0) {
+    console.error(`Nie udało się usunąć pliku ${path}:`, error?.message);
   }
+}
+
+function getUploadedPdfPath(formData: FormData, moduleId: string) {
+  const uploadId = formData.get("pdf_upload_id");
+
+  return formData.get("type") === "pdf" && uploadId
+    ? buildLessonPdfPath(moduleId, String(uploadId))
+    : null;
 }
 
 function parseLessonPayload(formData: FormData) {
@@ -89,7 +104,6 @@ function parseLessonPayload(formData: FormData) {
     status: formData.get("status") as Lesson["status"],
     description: formData.get("description") || null,
     video_url: type === "video" ? formData.get("video_url") : null,
-    pdf_url: type === "pdf" ? formData.get("pdf_url") : null,
     text_content: type === "text" ? formData.get("text_content") : null,
   };
 }
@@ -100,11 +114,6 @@ export async function addLessonAction(
 ): Promise<FormState> {
   const moduleId = String(formData.get("moduleId") ?? "");
   const payload = parseLessonPayload(formData);
-  const uploadedPdfPath = String(formData.get("pdf_path") ?? "") || null;
-
-  if (payload.type === "pdf" && !payload.pdf_url) {
-    return { success: false, error: "Wybierz plik PDF" };
-  }
 
   try {
     const result = await requireAdmin();
@@ -115,24 +124,31 @@ export async function addLessonAction(
 
     const supabase = await createServerSupabase();
 
+    const uploadedPdfPath = getUploadedPdfPath(formData, moduleId);
+
+    if (payload.type === "pdf" && !uploadedPdfPath) {
+      return { success: false, error: "Wybierz plik PDF" };
+    }
+
     const { count, error: countError } = await supabase
       .from("lessons")
       .select("id", { count: "exact", head: true })
       .eq("module_id", moduleId);
 
     if (countError) {
-      await removeStoredPdf(supabase, uploadedPdfPath);
+      await removeUnusedPdf(supabase, uploadedPdfPath);
       return { success: false, error: "Nie udało się dodać lekcji" };
     }
 
     const { error } = await supabase.from("lessons").insert({
       ...payload,
+      pdf_path: uploadedPdfPath,
       module_id: moduleId,
       order_index: (count ?? 0) + 1,
     });
 
     if (error) {
-      await removeStoredPdf(supabase, uploadedPdfPath);
+      await removeUnusedPdf(supabase, uploadedPdfPath);
       return { success: false, error: "Nie udało się dodać lekcji" };
     }
 
@@ -152,11 +168,6 @@ export async function updateLessonAction(
   const moduleId = String(formData.get("moduleId") ?? "");
   const id = String(formData.get("id") ?? "");
   const payload = parseLessonPayload(formData);
-  const uploadedPdfPath = String(formData.get("pdf_path") ?? "") || null;
-
-  if (payload.type === "pdf" && !payload.pdf_url) {
-    return { success: false, error: "Wybierz plik PDF" };
-  }
 
   try {
     const result = await requireAdmin();
@@ -167,31 +178,49 @@ export async function updateLessonAction(
 
     const supabase = await createServerSupabase();
 
-    const { data: currentLesson } = await supabase
+    const uploadedPdfPath = getUploadedPdfPath(formData, moduleId);
+
+    const { data: currentLesson, error: currentLessonError } = await supabase
       .from("lessons")
-      .select("pdf_url")
+      .select("pdf_path")
       .eq("id", id)
+      .eq("module_id", moduleId)
       .single();
 
-    const { error } = await supabase
-      .from("lessons")
-      .update(payload)
-      .eq("id", id);
-
-    if (error) {
-      await removeStoredPdf(supabase, uploadedPdfPath);
+    if (currentLessonError) {
+      await removeUnusedPdf(supabase, uploadedPdfPath);
       return { success: false, error: "Nie udało się zaktualizować lekcji" };
     }
 
-    const previousPdfPath = currentLesson?.pdf_url
-      ? getStoragePathFromPublicUrl(currentLesson.pdf_url)
-      : null;
-    const newPdfPath = payload.pdf_url
-      ? getStoragePathFromPublicUrl(String(payload.pdf_url))
-      : null;
+    const previousPdfPath: string | null = currentLesson.pdf_path;
+    const pdfPath =
+      payload.type === "pdf" ? (uploadedPdfPath ?? previousPdfPath) : null;
 
-    if (previousPdfPath && previousPdfPath !== newPdfPath) {
-      await removeStoredPdf(supabase, previousPdfPath);
+    if (payload.type === "pdf" && !pdfPath) {
+      return { success: false, error: "Wybierz plik PDF" };
+    }
+
+    const { data: updatedLesson, error } = await supabase
+      .from("lessons")
+      .update({
+        ...payload,
+        ...(pdfPath !== previousPdfPath && {
+          pdf_path: pdfPath,
+          pdf_url: null,
+        }),
+      })
+      .eq("id", id)
+      .eq("module_id", moduleId)
+      .select("id")
+      .maybeSingle();
+
+    if (error || !updatedLesson) {
+      await removeUnusedPdf(supabase, uploadedPdfPath);
+      return { success: false, error: "Nie udało się zaktualizować lekcji" };
+    }
+
+    if (previousPdfPath !== pdfPath) {
+      await removeUnusedPdf(supabase, previousPdfPath);
     }
 
     revalidatePath(`/admin/modules/${moduleId}`);
