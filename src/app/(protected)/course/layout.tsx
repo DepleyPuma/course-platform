@@ -3,8 +3,6 @@ import { CourseSidebar } from "@/components/course/CourseSidebar";
 import { SidebarSkeleton } from "@/components/SidebarSkeleton";
 import { getAllModules, getCompletedLessons } from "@/actions";
 
-// The layout must not wait for data itself, because that would also hold back
-// the lesson's loading.tsx.
 export default function CourseLayout({
   children,
 }: {

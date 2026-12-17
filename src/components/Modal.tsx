@@ -26,7 +26,6 @@ type ModalProps = {
   dialogTitle: string;
   submitLabel: string;
   defaultValues?: Partial<ModuleFormValues>;
-  // Resolves to true on success. Otherwise the dialog stays open.
   onSubmit: (values: ModuleFormValues) => Promise<boolean>;
 };
 

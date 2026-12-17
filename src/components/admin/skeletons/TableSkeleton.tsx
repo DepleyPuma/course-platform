@@ -2,7 +2,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 type TableSkeletonProps = {
   title: string;
-  // The first column is the user and the last one the action button.
   columns: string[];
   rows?: number;
 };
