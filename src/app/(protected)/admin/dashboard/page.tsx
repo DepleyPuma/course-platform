@@ -2,7 +2,6 @@ import DashboardStatisticCardsSection from "@/components/admin/DashboardStatisti
 import { ProgressTable } from "@/components/admin/ProgressTable";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { getAllUsers, getDashboardData } from "@/actions";
-import { User } from "@/utils/types";
 
 async function AdminDashboradPage() {
   const results = await Promise.all([getDashboardData(), getAllUsers()]);
@@ -12,7 +11,7 @@ async function AdminDashboradPage() {
   }
 
   const dashboardData = results[0].data as Record<string, number>;
-  const users = results[1].data as User[];
+  const users = results[1].data;
 
   return (
     <div>

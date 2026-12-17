@@ -3,38 +3,36 @@
 import { getAuthUser } from "@/actions/auth.actions";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getPasswordErrorMessage } from "@/utils/auth-errors";
-import { ActionResult, FormState, User } from "@/utils/types";
+import { ActionResult, FormState, User, UserListItem } from "@/utils/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { cache } from "react";
 
-export const getUser = cache(
-  async (userId?: string): Promise<ActionResult<User>> => {
-    try {
-      const user = await getAuthUser();
-      const supabase = await createServerSupabase();
-      const { error, data } = await supabase
-        .from("users")
-        .select("*")
-        .eq("id", userId ? userId : user.id)
-        .maybeSingle();
+export const getUser = cache(async (): Promise<ActionResult<User>> => {
+  try {
+    const user = await getAuthUser();
+    const supabase = await createServerSupabase();
+    const { error, data } = await supabase
+      .from("users")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
 
-      if (error) {
-        return {
-          success: false,
-          error: "Nie udało się znaleść użytkownika",
-        };
-      }
-
-      return { success: true, data };
-    } catch (error) {
-      if (isRedirectError(error)) throw error;
+    if (error) {
       return {
         success: false,
-        error: String(error),
+        error: "Nie udało się znaleść użytkownika",
       };
     }
-  },
-);
+
+    return { success: true, data };
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    return {
+      success: false,
+      error: String(error),
+    };
+  }
+});
 
 export const requireAdmin = async (): Promise<ActionResult<User>> => {
   const result = await getUser();
@@ -50,16 +48,18 @@ export const requireAdmin = async (): Promise<ActionResult<User>> => {
   return result;
 };
 
-export const getAllUsers = async (): Promise<ActionResult<User[]>> => {
+export const getAllUsers = async (): Promise<ActionResult<UserListItem[]>> => {
   try {
-    const user = await getAuthUser();
-    const supabse = await createServerSupabase();
+    const result = await requireAdmin();
 
-    if (!user) {
-      return { success: false, error: "Nie jesteś zalogowany" };
+    if (!result.success) {
+      return { success: false, error: result.error };
     }
 
-    const { error, data } = await supabse.from("users").select("*");
+    const supabase = await createServerSupabase();
+    const { error, data } = await supabase
+      .from("users")
+      .select("id, email, firstname, lastname, role");
 
     if (error) {
       return {

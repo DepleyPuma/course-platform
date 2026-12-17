@@ -1,10 +1,10 @@
 import { getUserProgress } from "@/actions";
-import { User } from "@/utils/types";
+import { UserListItem } from "@/utils/types";
 import { ResetPasswordButton } from "./ResetPasswordButton";
 import { ErrorTableRow } from "@/components/ui/error-table-row";
 
 type ProgressTableTypeProps = {
-  users: User[];
+  users: UserListItem[];
 };
 
 export async function ProgressTable({ users }: ProgressTableTypeProps) {
