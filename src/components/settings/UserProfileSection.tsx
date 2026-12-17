@@ -141,6 +141,7 @@ export const UserProfileSection = ({
           onClick={updateUserData}
           type="submit"
           className="bg-brand hover:bg-brand-hover cursor-pointer self-end text-black"
+          disabled={isUpdateUserPending}
         >
           {isUpdateUserPending ? "Zapisuje zmiany..." : "Zapisz zmiany"}
         </Button>

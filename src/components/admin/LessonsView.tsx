@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { DragDropProvider, DragEndEvent } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
 import { Lesson } from "@/utils/types";
@@ -17,6 +17,7 @@ export const LessonsView = ({
   moduleId: string;
 }) => {
   const [lessons, setLessons] = useState(initialLessons);
+  const [isPending, startTransition] = useTransition();
   const [prevInitialLessons, setPrevInitialLessons] = useState(initialLessons);
 
   if (initialLessons !== prevInitialLessons) {
@@ -34,18 +35,25 @@ export const LessonsView = ({
     setLessons((items) => move(items, event));
   }
 
-  async function handleSaveChanges() {
+  function handleSaveChanges() {
     const reorderedLessons = lessons.map((lesson, index) => ({
       ...lesson,
       order_index: index,
     }));
-    const result = await updateLessonsOrder(reorderedLessons, moduleId);
-    if (result.success) {
-      setLessons(reorderedLessons);
-      toast.success("Kolejność lekcji zaktualizowana");
-    } else {
-      toast.error(result.error);
-    }
+
+    startTransition(async () => {
+      try {
+        const result = await updateLessonsOrder(reorderedLessons, moduleId);
+        if (result.success) {
+          setLessons(reorderedLessons);
+          toast.success("Kolejność lekcji zaktualizowana");
+        } else {
+          toast.error(result.error);
+        }
+      } catch {
+        toast.error("Coś poszło nie tak. Spróbuj ponownie.");
+      }
+    });
   }
 
   return (
@@ -66,6 +74,7 @@ export const LessonsView = ({
         <div className="fixed right-6 bottom-6">
           <Button
             onClick={handleSaveChanges}
+            disabled={isPending}
             className="bg-brand hover:bg-brand-hover cursor-pointer text-black"
           >
             Zapisz zmiany

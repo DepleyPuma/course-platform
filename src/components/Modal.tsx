@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { StatusRadioGroup } from "@/components/StatusRadioGroup";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 export type ModuleFormValues = {
   title: string;
@@ -25,7 +26,8 @@ type ModalProps = {
   dialogTitle: string;
   submitLabel: string;
   defaultValues?: Partial<ModuleFormValues>;
-  onSubmit: (values: ModuleFormValues) => void;
+  // Resolves to true on success. Otherwise the dialog stays open.
+  onSubmit: (values: ModuleFormValues) => Promise<boolean>;
 };
 
 export function Modal({
@@ -38,6 +40,12 @@ export function Modal({
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
+  function handleOpenChange(nextOpen: boolean) {
+    if (isPending) return;
+
+    setOpen(nextOpen);
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -47,12 +55,18 @@ export function Modal({
       status: formData.get("status") === "draft" ? "draft" : "published",
     };
 
-    startTransition(() => onSubmit(values));
-    setOpen(false);
+    startTransition(async () => {
+      try {
+        const isSuccess = await onSubmit(values);
+        if (isSuccess) setOpen(false);
+      } catch {
+        toast.error("Coś poszło nie tak. Spróbuj ponownie.");
+      }
+    });
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -81,6 +95,7 @@ export function Modal({
                 type="button"
                 variant="outline"
                 className="cursor-pointer"
+                disabled={isPending}
               >
                 Anuluj
               </Button>

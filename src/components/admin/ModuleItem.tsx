@@ -30,10 +30,11 @@ export const ModuleItem = ({
 
     if (!result.success) {
       toast.error(result.error);
-      return;
+      return false;
     }
 
     toast.success("Moduł zaktualizowany pomyślnie");
+    return true;
   }
 
   async function handleDelete() {

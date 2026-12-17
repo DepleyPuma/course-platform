@@ -51,7 +51,13 @@ function Navigation({ firstname, isAdmin }: NavigationTypeProps) {
 
               {isAdmin && (
                 <DropdownMenuItem className="cursor-pointer" asChild>
-                  <Link href="/admin/dashboard" className="flex items-center">
+                  {/* A click during prefetching would wait for it to finish
+                      instead of showing the loading state right away. */}
+                  <Link
+                    href="/admin/dashboard"
+                    prefetch={false}
+                    className="flex items-center"
+                  >
                     <LayoutDashboard className="mr-2 h-4 w-4" />
                     <span>Panel Kursu</span>
                   </Link>

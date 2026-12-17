@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,7 +21,7 @@ type PopupProps = {
   confirmLabel: string;
   cancelLabel?: string;
   confirmVariant: "default" | "destructive";
-  onConfirm: () => void;
+  onConfirm: () => Promise<void>;
 };
 
 export function Popup({
@@ -35,13 +36,28 @@ export function Popup({
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  function handleConfirm() {
-    startTransition(() => onConfirm());
-    setOpen(false);
+  function handleOpenChange(nextOpen: boolean) {
+    if (isPending) return;
+
+    setOpen(nextOpen);
+  }
+
+  function handleConfirm(event: React.MouseEvent<HTMLButtonElement>) {
+    // Radix closes the dialog on click, before the action is done.
+    event.preventDefault();
+
+    startTransition(async () => {
+      try {
+        await onConfirm();
+      } catch {
+        toast.error("Coś poszło nie tak. Spróbuj ponownie.");
+      }
+      setOpen(false);
+    });
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -49,7 +65,7 @@ export function Popup({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="cursor-pointer">
+          <AlertDialogCancel className="cursor-pointer" disabled={isPending}>
             {cancelLabel}
           </AlertDialogCancel>
           <AlertDialogAction
