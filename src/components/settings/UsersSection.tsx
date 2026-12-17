@@ -1,12 +1,12 @@
 import { getUserProgress } from "@/actions";
-import { User } from "@/utils/types";
+import { UserListItem } from "@/utils/types";
 import React from "react";
 import { ResetPasswordButton } from "@/components/admin/ResetPasswordButton";
 import { ErrorTableRow } from "@/components/ui/error-table-row";
 import { Crown, User as UserIcon } from "lucide-react";
 
 type UsersSectionTypeProps = {
-  users: User[];
+  users: UserListItem[];
 };
 
 export async function UsersSection({ users }: UsersSectionTypeProps) {

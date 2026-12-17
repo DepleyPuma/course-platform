@@ -1,6 +1,7 @@
 "use server";
 
 import { getAuthUser } from "@/actions/auth.actions";
+import { requireAdmin } from "@/actions/users.actions";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ActionResult, FormState, Lesson, Module } from "@/utils/types";
 import { revalidatePath } from "next/cache";
@@ -170,6 +171,14 @@ export const getUserProgress = async (
 
     if (!user) {
       return { success: false, error: "Nie jesteś zalogowany" };
+    }
+
+    if (userId !== user.id) {
+      const result = await requireAdmin();
+
+      if (!result.success) {
+        return { success: false, error: result.error };
+      }
     }
 
     const [completed, total] = await Promise.all([

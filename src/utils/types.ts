@@ -22,6 +22,11 @@ export type User = {
   created_at: string;
 };
 
+export type UserListItem = Pick<
+  User,
+  "id" | "email" | "firstname" | "lastname" | "role"
+>;
+
 export type Card = {
   key: string;
   icon: LucideIcon;
