@@ -21,7 +21,6 @@ export function LessonFormSkeleton({ title }: { title: string }) {
           </div>
         </FormField>
 
-        {/* The label depends on the lesson type, which is not known yet. */}
         <div className="flex flex-col gap-2">
           <Skeleton className="h-3.5 w-40" />
           <Skeleton className="h-9 w-full" />

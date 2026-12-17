@@ -43,7 +43,6 @@ export function Popup({
   }
 
   function handleConfirm(event: React.MouseEvent<HTMLButtonElement>) {
-    // Radix closes the dialog on click, before the action is done.
     event.preventDefault();
 
     startTransition(async () => {

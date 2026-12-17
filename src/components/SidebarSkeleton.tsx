@@ -5,7 +5,6 @@ type SidebarSkeletonProps = {
   count: number;
 };
 
-// Hidden on mobile, where the sidebar is an overlay and takes no space.
 export function SidebarSkeleton({ variant, count }: SidebarSkeletonProps) {
   const items = Array.from({ length: count }, (_, index) => index);
 
